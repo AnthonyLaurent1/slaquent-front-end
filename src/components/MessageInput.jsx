@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SendIcon } from 'lucide-react';
+import { Send } from 'lucide-react';
+import PropTypes from 'prop-types';
 import './MessageItems.css';
 
 export default function MessageInput({ onSendMessage }) {
@@ -7,8 +8,9 @@ export default function MessageInput({ onSendMessage }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!text.trim()) return;
-    onSendMessage(text.trim());
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    onSendMessage(trimmed);
     setText('');
   };
 
@@ -21,10 +23,15 @@ export default function MessageInput({ onSendMessage }) {
         onChange={(e) => setText(e.target.value)}
         className="message-input"
         autoFocus
+        aria-label="Message input"
       />
       <button type="submit" disabled={!text.trim()} className="send-btn" title="Envoyer">
-        <SendIcon size={20} />
+        <Send size={20} />
       </button>
     </form>
   );
 }
+
+MessageInput.propTypes = {
+  onSendMessage: PropTypes.func.isRequired,
+};

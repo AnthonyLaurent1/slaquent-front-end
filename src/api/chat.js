@@ -7,7 +7,7 @@ export const listRooms = (userId) => {
 export const createOrGetRoom = (currentUserId, targetUserId) => {
   return fetchWithJson('/rooms', {
     method: 'POST',
-    body: JSON.stringify({ currentUserId, targetUserId }),
+    body: { currentUserId, targetUserId },
   });
 };
 

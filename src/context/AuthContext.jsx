@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import React, { createContext, useContext, useState, useMemo } from 'react';
 
 const AuthContext = createContext();
 
@@ -20,8 +21,10 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('slaquent_user');
   };
 
+  const value = useMemo(() => ({ user, login, logout }), [user]);
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

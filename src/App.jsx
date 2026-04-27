@@ -13,6 +13,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/chat" element={<ChatApp />} />
+            <Route path="/feed" element={<Navigate to="/chat" replace />} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </Router>
