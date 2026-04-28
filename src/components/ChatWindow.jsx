@@ -37,22 +37,48 @@ export default function ChatWindow({ activeRoom }) {
       if (!msg) return;
       if (activeRoomId && (msg.roomId === activeRoomId || msg.senderId === activeContactId)) {
         setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+        
+        // Emitting read receipt immediately since we are in the active room
+        socket.emit('message:read', { messageId: msg.id, roomId: activeRoomId, senderId: msg.senderId });
       }
     };
 
     const handleMessageSent = ({ message }) => {
       if (!message) return;
       if (activeRoomId && (message.roomId === activeRoomId || message.recipientId === activeContactId)) {
-        setMessages((prev) => (prev.find((m) => m.id === message.id) ? prev : [...prev, message]));
+        setMessages((prev) => {
+          const exists = prev.find((m) => m.id === message.id || m.tempId === message.tempId);
+          if (exists) {
+            return prev.map(m => m.id === message.id || m.tempId === message.tempId ? { ...m, ...message, status: 'sent' } : m);
+          }
+          return [...prev, { ...message, status: 'sent' }];
+        });
+      }
+    };
+
+    const handleMessageRead = ({ messageId, roomId }) => {
+      if (activeRoomId && roomId === activeRoomId) {
+        setMessages((prev) => 
+          prev.map(m => {
+            // Depending on logic, mark all messages before this as read, or just this one
+            // Assuming we mark all as read for simplicity
+            if (m.senderId === user?.id) {
+              return { ...m, status: 'read' };
+            }
+            return m;
+          })
+        );
       }
     };
 
     socket.on('message:received', handleMessageReceived);
     socket.on('message:sent', handleMessageSent);
+    socket.on('message:read', handleMessageRead);
 
     return () => {
       socket.off('message:received', handleMessageReceived);
       socket.off('message:sent', handleMessageSent);
+      socket.off('message:read', handleMessageRead);
     };
   }, [socket, activeRoom?.id, activeRoom?.contact?.id]);
 
@@ -72,9 +98,23 @@ export default function ChatWindow({ activeRoom }) {
 
   const handleSend = (text) => {
     if (!socket || !activeRoom || !user) return;
+    
+    // Optimistic update
+    const tempId = Date.now().toString();
+    const tempMessage = {
+      tempId,
+      content: text,
+      senderId: user.id,
+      roomId: activeRoom.id,
+      createdAt: new Date().toISOString(),
+      status: 'sending'
+    };
+    setMessages(prev => [...prev, tempMessage]);
+
     sendMessage(user.id, activeRoom.contact?.id, text, (res) => {
       if (!res?.ok) {
         console.error('Message send failed', res?.error || res);
+        // We could revert the optimistic update here or mark it as failed
       }
     });
   };
@@ -107,7 +147,7 @@ export default function ChatWindow({ activeRoom }) {
       <div className="chat-messages" ref={scrollRef}>
         {messages.map((msg, idx) => (
           <MessageItem
-            key={msg.id ?? idx}
+            key={msg.id || msg.tempId || idx}
             message={msg}
             isMine={msg.senderId === user?.id}
           />
