@@ -1,6 +1,7 @@
 import React from 'react';
 import { format } from 'date-fns';
 import clsx from 'clsx';
+import { Check, CheckCheck } from 'lucide-react';
 import './MessageItems.css';
 
 export default function MessageItem({ message, isMine }) {
@@ -14,6 +15,11 @@ export default function MessageItem({ message, isMine }) {
         </div>
         <div className="message-meta">
           <span className="message-time">{timeString}</span>
+          {isMine && (
+            <span className={clsx('message-status', { 'status-read': message.isRead })}>
+              {message.isRead ? <CheckCheck size={14} /> : <Check size={14} />}
+            </span>
+          )}
         </div>
       </div>
     </div>

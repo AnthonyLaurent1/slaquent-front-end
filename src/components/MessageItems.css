@@ -2,7 +2,17 @@
 .message-row {
   display: flex;
   width: 100%;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  animation: messageAppear 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@keyframes messageAppear {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .message-mine {
@@ -10,7 +20,7 @@
 }
 
 .message-bubble-wrapper {
-  max-width: 65%;
+  max-width: 70%;
   display: flex;
   flex-direction: column;
 }
@@ -20,14 +30,20 @@
 }
 
 .message-bubble {
-  padding: 12px 18px;
+  padding: 12px 20px;
   background: var(--bubble-received);
   color: var(--text-main);
   border-radius: 20px;
   border-bottom-left-radius: 4px;
   font-size: 15px;
-  line-height: 1.4;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s ease;
+}
+
+.message-bubble:hover {
+  transform: scale(1.01);
 }
 
 .message-mine .message-bubble {
@@ -36,40 +52,68 @@
   border-radius: 20px;
   border-bottom-right-radius: 4px;
   border-bottom-left-radius: 20px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
 }
 
 .message-content {
   word-break: break-word;
+  font-weight: 400;
 }
 
 .message-meta {
-  margin-top: 4px;
+  margin-top: 6px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  opacity: 0.7;
 }
 
 .message-time {
   font-size: 11px;
+  font-weight: 500;
   color: var(--text-muted);
+}
+
+.message-status {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.status-read {
+  color: #60a5fa;
+  opacity: 1;
+  filter: drop-shadow(0 0 2px rgba(96, 165, 250, 0.5));
+  animation: statusPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes statusPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* MessageInput Styles */
 .message-input-form {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--panel-border);
-  padding: 8px 12px 8px 20px;
-  border-radius: 30px;
-  transition: all 0.2s ease;
+  padding: 8px 8px 8px 24px;
+  border-radius: 24px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .message-input-form:focus-within {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--accent-color);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+  transform: translateY(-2px);
 }
 
 .message-input {
@@ -77,37 +121,43 @@
   background: transparent;
   border: none;
   color: var(--text-main);
-  font-size: 15px;
+  font-size: 16px;
+  height: 44px;
 }
 
 .message-input::placeholder {
   color: var(--text-muted);
+  opacity: 0.5;
 }
 
 .send-btn {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 18px;
   background: var(--accent-color);
   color: white;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .send-btn:hover:not(:disabled) {
   background: var(--accent-hover);
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 8px 24px var(--accent-glow);
 }
 
 .send-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.9);
 }
 
 .send-btn:disabled {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-muted);
   cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.5;
 }
+

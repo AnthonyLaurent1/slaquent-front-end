@@ -22,40 +22,46 @@ export default function ChatWindow({ activeRoom }) {
       listMessages(activeRoom.id, user.id)
         .then(data => {
           setMessages(data || []);
+          // Signal that we've read everything upon opening the room
+          socket?.emit('room:read', { roomId: activeRoom.id, targetUserId: activeRoom.contact.id });
         })
         .catch(console.error);
     }
-  }, [activeRoom, user.id]);
+  }, [activeRoom, user.id, socket]);
 
   useEffect(() => {
     if (!socket) return;
     
-    // Listen for incoming messages
-    const handleMessageReceived = (msg) => {
+    socket.on('message:received', (msg) => {
       if (activeRoom && (msg.roomId === activeRoom.id || msg.senderId === activeRoom.contact.id)) {
         setMessages(prev => {
           if (prev.find(m => m.id === msg.id)) return prev;
-          return [...prev, msg];
+          return [...prev, { ...msg, isRead: true }]; // We've seen it if the room is open
         });
+        // Immediately notify sender that we've read this new message
+        socket.emit('room:read', { roomId: activeRoom.id, targetUserId: activeRoom.contact.id });
       }
-    };
-    
-    // Listen for messages we sent successfully from backend ack or broadcast
-    const handleMessageSent = ({ message }) => {
+    });
+
+    socket.on('message:sent', ({ message }) => {
       if (activeRoom && (message.roomId === activeRoom.id || message.recipientId === activeRoom.contact.id)) {
          setMessages(prev => {
             if (prev.find(m => m.id === message.id)) return prev;
             return [...prev, message];
          });
       }
-    };
+    });
 
-    socket.on('message:received', handleMessageReceived);
-    socket.on('message:sent', handleMessageSent);
+    socket.on('room:read:update', ({ roomId }) => {
+      if (activeRoom && roomId === activeRoom.id) {
+        setMessages(prev => prev.map(m => ({ ...m, isRead: true })));
+      }
+    });
 
     return () => {
-      socket.off('message:received', handleMessageReceived);
-      socket.off('message:sent', handleMessageSent);
+      socket.off('message:received');
+      socket.off('message:sent');
+      socket.off('room:read:update');
     };
   }, [socket, activeRoom]);
 
